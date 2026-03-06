@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Operação Páscoa Lucrativa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: #f5e6d3;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .app {
+            max-width: 480px;
+            margin: 0 auto;
+            background: #fff9f0;
+            border-radius: 40px 40px 20px 20px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            overflow: hidden;
+            border: 1px solid #d4a574;
+        }
+
+        .header {
+            background: linear-gradient(165deg, #4a2511, #7b3f1a);
+            padding: 30px 20px 20px;
+            color: white;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 900;
+            line-height: 1;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+
+        .header h1 span {
+            color: #ffd966;
+            display: block;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+
+        .header-emoji {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 3rem;
+            opacity: 0.3;
+            transform: rotate(10deg);
+        }
+
+        .stats-bar {
+            background: #ffd966;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            color: #4a2511;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .nav {
+            display: flex;
+            overflow-x: auto;
+            background: #fff;
+            padding: 10px;
+            gap: 8px;
+            scrollbar-width: none;
+            border-bottom: 2px solid #ffd966;
+        }
+
+        .nav-btn {
+            flex: 0 0 auto;
+            padding: 12px 20px;
+            border: none;
+            background: #f5e6d3;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #4a2511;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #d4a574;
+        }
+
+        .nav-btn.active {
+            background: #4a2511;
+            color: #ffd966;
+            border-color: #ffd966;
+        }
+
+        .main-content {
+            padding: 20px;
+            background: #fff9f0;
+        }
+
+        .tool-panel {
+            display: none;
+        }
+
+        .tool-panel.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 8px 0 #d4a574;
+            border: 2px solid #b87c4b;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: #4a2511;
+        }
+
+        .card-title h2 {
+            font-size: 1.3rem;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 16px;
+            background: #4a2511;
+            color: #ffd966;
+            border: none;
+            border-radius: 60px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 15px 0;
+            box-shadow: 0 5px 0 #2b1509;
+            cursor: pointer;
+            transition: all 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .generate-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #2b1509;
+        }
+
+        .result-area {
+            background: #fcf5e8;
+            border-radius: 20px;
+            padding: 20px;
+            border-left: 8px solid #ffd966;
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #2c1a0b;
+            min-height: 120px;
+            border: 2px dashed #b87c4b;
+        }
+
+        .badge-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .badge {
+            background: #f5e6d3;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            color: #4a2511;
+            border: 1px solid #b87c4b;
+        }
+
+        .footer {
+            background: #4a2511;
+            color: #ffd966;
+            padding: 15px;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .result-area.new-content {
+            animation: pop 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="header">
+            <div class="header-emoji">🥚✨</div>
+            <h1>OPERAÇÃO<span>PÁSCOA LUCRATIVA</span></h1>
+            <p style="margin-top: 10px; opacity: 0.9;">🐰 Ferramentas inteligentes para confeiteiras</p>
+        </div>
+
+        <div class="stats-bar">
+            <span>📊 Ideias geradas hoje: <span id="counter">0</span></span>
+            <span>🏆 Gerador inteligente</span>
+        </div>
+
+        <div class="nav">
+            <button class="nav-btn active" onclick="mostrarPainel('legendas')">
+                <span>📝</span> Legendas
+            </button>
+            <button class="nav-btn" onclick="mostrarPainel('videos')">
+                <span>🎬</span> Vídeos
+            </button>
+            <button class="nav-btn" onclick="mostrarPainel('ideias')">
+                <span>💡</span> Ideias
+            </button>
+            <button class="nav-btn" onclick="mostrarPainel('trends')">
+                <span>🔥</span> Trends
+            </button>
+            <button class="nav-btn" onclick="mostrarPainel('dicas')">
+                <span>⚡</span> Dicas
+            </button>
+        </div>
+
+        <div class="main-content">
+            <!-- Painel de Legendas -->
+            <div id="legendas-panel" class="tool-panel active">
+                <div class="card">
+                    <div class="card-title">
+                        <span style="font-size: 2rem;">📝</span>
+                        <h2>Gerador de Legendas</h2>
+                    </div>
+                    <p style="color: #7b3f1a; margin-bottom: 10px;">✨ Legendas exclusivas e criativas</p>
+                    <button class="generate-btn" onclick="gerarLegenda()">
+                        <span>✨</span> Gerar Nova Legenda
+                    </button>
+                    <div id="legenda-result" class="result-area">
+                        Clique no botão para criar uma legenda única!
+                    </div>
+                    <div class="badge-container" id="legenda-hashtags"></div>
+                </div>
+            </div>
+
+            <!-- Painel de Vídeos -->
+            <div id="videos-panel" class="tool-panel">
+                <div class="card">
+                    <div class="card-title">
+                        <span style="font-size: 2rem;">🎬</span>
+                        <h2>Ideias para Vídeos</h2>
+                    </div>
+                    <button class="generate-btn" onclick="gerarVideo()">
+                        <span>🎥</span> Nova Ideia de Vídeo
+                    </button>
+                    <div id="video-result" class="result-area">
+                        Clique para ideias criativas de vídeos!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Painel de Ideias -->
+            <div id="ideias-panel" class="tool-panel">
+                <div class="card">
+                    <div class="card-title">
+                        <span style="font-size: 2rem;">💡</span>
+                        <h2>Conteúdo para Posts</h2>
+                    </div>
+                    <button class="generate-btn" onclick="gerarIdeia()">
+                        <span>💭</span> Gerar Conteúdo
+                    </button>
+                    <div id="ideia-result" class="result-area">
+                        Ideias para engajar sua audiência!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Painel de Trends -->
+            <div id="trends-panel" class="tool-panel">
+                <div class="card">
+                    <div class="card-title">
+                        <span style="font-size: 2rem;">🔥</span>
+                        <h2>Trends da Páscoa</h2>
+                    </div>
+                    <button class="generate-btn" onclick="gerarTrend()">
+                        <span>🚀</span> Trend do Momento
+                    </button>
+                    <div id="trend-result" class="result-area">
+                        As trends mais quentes para você bombar!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Painel de Dicas -->
+            <div id="dicas-panel" class="tool-panel">
+                <div class="card">
+                    <div class="card-title">
+                        <span style="font-size: 2rem;">⚡</span>
+                        <h2>Dicas de Ouro</h2>
+                    </div>
+                    <button class="generate-btn" onclick="gerarDica()">
+                        <span>💎</span> Dica Rápida
+                    </button>
+                    <div id="dica-result" class="result-area">
+                        Dicas práticas para seu negócio!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>🐣 Ideias 100% originais • Atualizado em tempo real</p>
+        </div>
+    </div>
+
+    <script>
+        // ========== CONTROLE DE PAINÉIS ==========
+        function mostrarPainel(painelId) {
+            // Atualiza botões
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Atualiza painéis
+            document.querySelectorAll('.tool-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            document.getElementById(painelId + '-panel').classList.add('active');
+        }
+
+        // ========== BANCO DE DADOS COMBINATÓRIO ==========
+        const prefixos = ["🍫", "🥚", "🐰", "✨", "💝", "🌟", "🎉", "📦", "🎨", "👩‍🍳", "💫", "⭐", "🌸", "🌼", "🍯", "🥛", "🍪", "🧁", "🎂"];
+        
+        const verbos = ["preparando", "criando", "produzindo", "finalizando", "embalando", "decorando", "derretendo", "moldando", "recheando", "temperando", "personalizando", "colorindo"];
+        
+        const produtos = ["ovo de colher", "ovo trufado", "ovo recheado", "ovo clássico", "ovo gigante", "ovo mini", "ovo brownie", "ovo de ninho", "ovo de pistache", "ovo de maracujá", "ovo de limão", "ovo de morango", "ovo de coco", "ovo de doce de leite", "ovo de brigadeiro", "ovo de beijinho"];
+        
+        const emocoes = ["com amor", "com carinho", "com dedicação", "com paixão", "com qualidade", "com chocolate premium", "com ingredientes selecionados", "com receita secreta", "com muito sabor", "para você", "para sua família", "para presentear"];
+        
+        const chamadas = ["corre que ainda dá tempo!", "últimas unidades!", "encomendas abertas!", "pré-venda com desconto!", "lançamento hoje!", "novidade chegando!", "exclusivo para clientes!", "edição limitada!", "só hoje!", "garanta o seu!", "não fique de fora!"];
+
+        const tiposVideo = [
+            "Reels mostrando como fazer", "Tutorial de", "Time lapse do preparo do", "Unboxing do", "Antes e depois do", "Processo de criação do", "Reação ao provar", "Desafio: adivinhe o sabor do", "Enquete: qual", "Revele o segredo do", "Bastidores da produção do", "Transformação: ingredientes em"
+        ];
+
+        const trendsReais = [
+            "Desafio da casquinha de chocolate 🍫", "Trend do 'provando às cegas' com ovos", "Música 'É Páscoa' - coreografia na cozinha", "Filtro de ovo de Páscoa no rosto", "Trend da transformação: ingredientes → ovo pronto", "Desafio do recheio surpresa", "Trend do 'quanto custa fazer' um ovo", "Áudio 'tô na cozinha' mostrando produção", "Desafio do sabor misterioso", "Trend da embalagem personalizada", "Desafio: decore um ovo em 1 minuto", "Trend do 'qual ovo você seria'"
+        ];
+
+        const dicasProfissionais = [
+            "Tempere o chocolate até 45°C para maior brilho e crocância",
+            "Use corantes em pó específicos para chocolate",
+            "Embalagens a vácuo conservam por mais tempo",
+            "Comece a divulgar com 30 dias de antecedência",
+            "Crie kits corporativos para empresas da sua cidade",
+            "Faça degustação para vizinhos e amigos gerarem buzz",
+            "Use stories para mostrar TODO o processo",
+            "Ofereça pontos de retirada estratégicos",
+            "Crie combos de ovos para famílias grandes",
+            "Invista em fotos com luz natural do dia",
+            "Use formas de policarbonato para melhor acabamento",
+            "Faça a temperagem duas vezes para garantir brilho",
+            "Armazene os ovos em local seco e arejado",
+            "Crie sabores exclusivos por edição",
+            "Ofereça opções sem lactose e sem açúcar"
+        ];
+
+        const tiposConteudo = [
+            'Post de carrossel', 'Story interativo', 'Reels', 'Post estático',
+            'Enquete nos stories', 'Quiz', 'Antes e depois', 'Tutorial rápido',
+            'Bastidores', 'Cliente feliz', 'Depoimento', 'Promoção relâmpago',
+            'Revelação de sabor', 'Contagem regressiva', 'Sorteio'
+        ];
+
+        // Contador de ideias
+        let contadorIdeias = 0;
+
+        // ========== FUNÇÕES GERADORAS ==========
+        function gerarCombinacaoUnica() {
+            const combinacao = [
+                prefixos[Math.floor(Math.random() * prefixos.length)],
+                verbos[Math.floor(Math.random() * verbos.length)],
+                produtos[Math.floor(Math.random() * produtos.length)],
+                emocoes[Math.floor(Math.random() * emocoes.length)],
+                chamadas[Math.floor(Math.random() * chamadas.length)]
+            ];
+            return combinacao.join(' ');
+        }
+
+        function gerarLegenda() {
+            const legenda = gerarCombinacaoUnica();
+            const element = document.getElementById('legenda-result');
+            element.innerHTML = `<strong style="color: #4a2511; font-size: 1.1rem;">${legenda}</strong>`;
+            element.classList.add('new-content');
+            setTimeout(() => element.classList.remove('new-content'), 300);
+
+            // Gera hashtags
+            const hashtags = ['#Páscoa', '#OvoDePáscoa', '#ChocolateArtesanal', '#ConfeitariaCriativa', '#Pascoa2026', '#OvoRecheado', '#AmorEmFormaDeOvo'];
+            const tagsEmbaralhadas = hashtags.sort(() => 0.5 - Math.random()).slice(0, 4);
+            document.getElementById('legenda-hashtags').innerHTML = tagsEmbaralhadas.map(t => `<span class="badge">${t}</span>`).join('');
+
+            contadorIdeias++;
+            document.getElementById('counter').textContent = contadorIdeias;
+        }
+
+        function gerarVideo() {
+            const tipo = tiposVideo[Math.floor(Math.random() * tiposVideo.length)];
+            const produto = produtos[Math.floor(Math.random() * produtos.length)];
+            const emocao = emocoes[Math.floor(Math.random() * emocoes.length)];
+            
+            const video = `${tipo} ${produto} ${emocao}`;
+            
+            const element = document.getElementById('video-result');
+            element.innerHTML = `
+                <strong style="color: #4a2511; font-size: 1.1rem;">🎥 ${video}</strong><br>
+                <small style="color: #7b3f1a; margin-top: 10px; display: block;">🔥 Dica: use áudio viral e edição dinâmica</small>
+            `;
+            element.classList.add('new-content');
+            setTimeout(() => element.classList.remove('new-content'), 300);
+
+            contadorIdeias++;
+            document.getElementById('counter').textContent = contadorIdeias;
+        }
+
+        function gerarIdeia() {
+            const tipo = tiposConteudo[Math.floor(Math.random() * tiposConteudo.length)];
+            const produto = produtos[Math.floor(Math.random() * produtos.length)];
+            const verbo = verbos[Math.floor(Math.random() * verbos.length)];
+            
+            const ideia = `${tipo}: mostrando ${verbo} ${produto}`;
+            
+            const element = document.getElementById('ideia-result');
+            element.innerHTML = `
+                <strong style="color: #4a2511; font-size: 1.1rem;">💡 ${ideia}</strong><br>
+                <small style="color: #7b3f1a; margin-top: 10px; display: block;">⏰ Melhor horário: 19h - 21h</small>
+            `;
+            element.classList.add('new-content');
+            setTimeout(() => element.classList.remove('new-content'), 300);
+
+            contadorIdeias++;
+            document.getElementById('counter').textContent = contadorIdeias;
+        }
+
+        function gerarTrend() {
+            const trend = trendsReais[Math.floor(Math.random() * trendsReais.length)];
+            const element = document.getElementById('trend-result');
+            element.innerHTML = `
+                <strong style="color: #4a2511; font-size: 1.1rem;">🔥 ${trend}</strong><br>
+                <small style="color: #7b3f1a; margin-top: 10px; display: block;">🚀 Grave agora e marque @operacaopascoa</small>
+            `;
+            element.classList.add('new-content');
+            setTimeout(() => element.classList.remove('new-content'), 300);
+
+            contadorIdeias++;
+            document.getElementById('counter').textContent = contadorIdeias;
+        }
+
+        function gerarDica() {
+            const dica = dicasProfissionais[Math.floor(Math.random() * dicasProfissionais.length)];
+            const element = document.getElementById('dica-result');
+            element.innerHTML = `
+                <strong style="color: #4a2511; font-size: 1.1rem;">⚡ ${dica}</strong><br>
+                <small style="color: #7b3f1a; margin-top: 10px; display: block;">💪 Dica de confeiteira profissional</small>
+            `;
+            element.classList.add('new-content');
+            setTimeout(() => element.classList.remove('new-content'), 300);
+
+            contadorIdeias++;
+            document.getElementById('counter').textContent = contadorIdeias;
+        }
+
+        // ========== INICIALIZAÇÃO ==========
+        // Garante que o primeiro painel está ativo
+        document.querySelectorAll('.nav-btn').forEach((btn, index) => {
+            if(index === 0) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+
+        // Gera alguns exemplos iniciais
+        window.onload = function() {
+            gerarLegenda();
+            gerarVideo();
+            gerarIdeia();
+        };
+    </script>
+</body>
+</html>
